@@ -1,0 +1,161 @@
+# binnamoo.com — Sveltia CMS 설정
+# 관리 화면: https://binnamoo.com/admin/
+# 이 파일을 고치면 관리 화면의 입력 항목이 바뀝니다.
+
+backend:
+  name: github
+  repo: binnamoo/binnamoo-site
+  branch: main
+  # GitHub 앱 인증 서버(Sveltia CMS Authenticator)를 따로 띄웠다면 아래 주석을 풀어 주소를 넣습니다.
+  # base_url: https://binnamoo-auth.<계정>.workers.dev
+
+# 사이트 주소 (미리보기 링크에 사용)
+site_url: https://binnamoo.com
+display_url: https://binnamoo.com
+
+
+# 사진은 static/uploads 에 저장되고, 사이트에서는 /uploads/... 로 불립니다.
+media_folder: static/uploads
+public_folder: /uploads
+
+collections:
+  # ---------------------------------------------------------------- 사진
+  - name: photos
+    label: 사진
+    label_singular: 사진
+    folder: content/photos
+    create: true
+    delete: true
+    identifier_field: title
+    summary: "{{title}} — {{date}}"
+    sortable_fields: [date, title]
+    view_filters:
+      - { label: 첫 화면에 걸린 사진, field: featured, pattern: true }
+      - { label: 인화 가능, field: print_available, pattern: true }
+    fields:
+      - { name: title, label: 제목, widget: string, hint: "사진 아래에 보이는 작품 이름" }
+      - name: date
+        label: 날짜
+        widget: datetime
+        date_format: YYYY-MM-DD
+        time_format: false
+        picker_utc: true
+      - { name: image, label: 사진 파일, widget: image, hint: "가로 긴 사진을 권합니다. 긴 변 2500px 이하로 올려 주세요." }
+      - { name: alt, label: 사진 설명, widget: text, required: false, hint: "화면 읽기 프로그램과 검색에 쓰입니다. 사진에 무엇이 보이는지 한 줄로." }
+      - { name: location, label: 촬영지, widget: string, required: false }
+      - { name: camera, label: 카메라, widget: string, required: false }
+      - { name: film, label: 필름, widget: string, required: false }
+      - { name: year, label: 촬영 연도, widget: string, required: false }
+      - { name: print_available, label: 인화 문의 받기, widget: boolean, default: true }
+      - { name: featured, label: 첫 화면에 크게 걸기, widget: boolean, default: false }
+      - { name: description, label: 작품 설명, widget: text, required: false }
+      - { name: slug, label: 주소 이름, widget: string, required: false, hint: "비워 두면 제목으로 자동으로 만들어집니다. 영문·숫자·하이픈만." }
+
+  # ---------------------------------------------------------------- 시
+  - name: poems
+    label: 시
+    label_singular: 시
+    folder: content/poems
+    create: true
+    delete: true
+    identifier_field: title
+    summary: "{{title}} — {{date}}"
+    sortable_fields: [date, title]
+    fields:
+      - { name: title, label: 제목, widget: string }
+      - name: date
+        label: 날짜
+        widget: datetime
+        date_format: YYYY-MM-DD
+        time_format: false
+        picker_utc: true
+      - { name: featured, label: 첫 화면에 보여 주기, widget: boolean, default: false }
+      - { name: slug, label: 주소 이름, widget: string, required: false, hint: "비워 두면 제목으로 자동으로 만들어집니다." }
+      - name: body
+        label: 시
+        widget: markdown
+        hint: "연과 연 사이는 빈 줄로 띄워 주세요."
+
+  # ---------------------------------------------------------------- 에세이
+  - name: essays
+    label: 에세이
+    label_singular: 에세이
+    folder: content/essays
+    create: true
+    delete: true
+    identifier_field: title
+    summary: "{{title}} — {{date}}"
+    sortable_fields: [date, title]
+    fields:
+      - { name: title, label: 제목, widget: string }
+      - name: date
+        label: 날짜
+        widget: datetime
+        date_format: YYYY-MM-DD
+        time_format: false
+        picker_utc: true
+      - { name: summary, label: 짧은 소개, widget: text, required: false, hint: "목록과 첫 문단 위에 보입니다. 두세 문장." }
+      - { name: featured, label: 첫 화면에 보여 주기, widget: boolean, default: false }
+      - { name: slug, label: 주소 이름, widget: string, required: false, hint: "비워 두면 제목으로 자동으로 만들어집니다." }
+      - name: body
+        label: 본문
+        widget: markdown
+
+  # ---------------------------------------------------------------- 사이트 설정
+  - name: settings
+    label: 사이트 설정
+    files:
+      - name: site
+        label: 기본 설정
+        file: content/site.json
+        format: json
+        fields:
+          - { name: title, label: 사이트 이름, widget: string }
+          - { name: tagline, label: 한 줄 소개, widget: string }
+          - { name: description, label: 검색·공유 설명, widget: text }
+          - { name: url, label: 사이트 주소, widget: string }
+          - name: hero
+            label: 첫 화면
+            widget: object
+            fields:
+              - { name: image, label: 배경 사진, widget: image }
+              - { name: alt, label: 배경 사진 설명, widget: text }
+              - { name: kicker, label: 작은 영문 문구, widget: string }
+              - { name: title, label: 큰 제목, widget: string }
+              - { name: lede, label: 소개 문장, widget: text }
+          - { name: photos_intro, label: 사진 소개, widget: text }
+          - { name: essays_intro, label: 에세이 소개, widget: text }
+          - name: about
+            label: 소개
+            widget: object
+            fields:
+              - { name: heading, label: 제목, widget: string }
+              - { name: intro, label: 한 줄 소개, widget: text }
+              - name: paragraphs
+                label: 문단
+                widget: list
+                field: { name: text, label: 문단, widget: text }
+              - name: facts
+                label: 작은 정보
+                widget: list
+                fields:
+                  - { name: label, label: 이름, widget: string }
+                  - { name: value, label: 내용, widget: string }
+          - name: print
+            label: 프린트 문의
+            widget: object
+            fields:
+              - { name: heading, label: 제목, widget: string }
+              - { name: desc, label: 설명, widget: text }
+              - name: steps
+                label: 진행 순서
+                widget: list
+                field: { name: step, label: 단계, widget: string }
+          - name: contact
+            label: 연락처
+            widget: object
+            fields:
+              - { name: email, label: 이메일, widget: string, hint: "프린트 문의를 받을 주소" }
+              - { name: form_endpoint, label: 폼 전송 주소, widget: string, required: false, hint: "Formspree·Web3Forms 주소가 있으면 여기에. 비우면 메일 앱으로 보냅니다." }
+              - { name: form_access_key, label: 폼 서비스 키, widget: string, required: false, hint: "Web3Forms의 access key (Formspree는 비워 둡니다)" }
+          - { name: footer_note, label: 바닥 안내 문구, widget: text, required: false }
