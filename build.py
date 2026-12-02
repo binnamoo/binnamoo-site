@@ -27,6 +27,12 @@ DIST = ROOT / "dist"
 
 SITE_NAME = "binnamoo"
 
+# 프린트 문의(인화 판매) 화면 스위치.
+# 2026-12-03 영우 님 요청("프린트 메뉴는 나중에 넣어야할 것 같아")으로 잠시 꺼 두었습니다.
+# 다시 켜려면 True 로 바꾸고 python3 build.py — 버튼·안내·문의 폼이 그대로 돌아옵니다.
+# (사진의 print_available, 사이트 설정의 print · contact 값은 content/site.json 에 그대로 남겨 두었습니다.)
+PRINT_ENABLED = False
+
 
 # --------------------------------------------------------------------------
 # 작은 도구들
@@ -444,9 +450,18 @@ def nav_links(current: str, home: bool) -> str:
     for key, label, href in items:
         active = ' aria-current="page"' if key == current else ""
         out.append(f'<a href="{href}"{active}>{label}</a>')
-    print_href = "#print" if home else "/about/#print"
-    out.append(f'<a class="nav__cta" href="{print_href}">프린트 문의</a>')
+    if PRINT_ENABLED:
+        print_href = "#print" if home else "/about/#print"
+        out.append(f'<a class="nav__cta" href="{print_href}">프린트 문의</a>')
     return "\n".join(out)
+
+
+def foot_links() -> str:
+    items = [("사진", "/photos/"), ("시", "/poems/"), ("에세이", "/essays/"), ("소개", "/about/")]
+    if PRINT_ENABLED:
+        items.append(("프린트 문의", "/about/#print"))
+    items.append(("RSS", "/feed.xml"))
+    return "\n".join(f'        <a href="{href}">{label}</a>' for label, href in items)
 
 
 def layout(
@@ -528,12 +543,7 @@ def layout(
         <p class="foot__tag">{e(site.get('tagline', ''))}</p>
       </div>
       <nav class="foot__nav" aria-label="바닥 메뉴">
-        <a href="/photos/">사진</a>
-        <a href="/poems/">시</a>
-        <a href="/essays/">에세이</a>
-        <a href="/about/">소개</a>
-        <a href="/about/#print">프린트 문의</a>
-        <a href="/feed.xml">RSS</a>
+{foot_links()}
       </nav>
     </div>
     <div class="foot__bottom">
@@ -553,7 +563,7 @@ def photo_card(photo: dict, index: int, total: int, site_name: str) -> str:
     width = f' width="{photo["_w"]}"' if photo.get("_w") else ""
     height = f' height="{photo["_h"]}"' if photo.get("_h") else ""
     meta_bits = [b for b in (photo.get("location"), photo.get("film") or photo.get("camera"), photo.get("year")) if b]
-    badge = "인화 가능" if photo.get("print_available") else ""
+    badge = "인화 가능" if (PRINT_ENABLED and photo.get("print_available")) else ""
     return f"""<figure class="shot">
   <a class="shot__frame" href="{attr(photo['url'])}" aria-label="{attr(photo['title'])} — 크게 보기">
     <span class="shot__badge">NO. {photo['no']:02d}</span>
@@ -663,6 +673,34 @@ def print_card(site: dict, *, work: str = "", form_id: str = "print") -> str:
 </div>"""
 
 
+def archive_card(photos: Collection, poems: Collection, essays: Collection) -> str:
+    """프린트 문의 자리에 놓는 조용한 안내 카드 (프린트 메뉴를 쉬는 동안)."""
+    rows = [
+        ("사진", "/photos/", len(photos.items)),
+        ("시", "/poems/", len(poems.items)),
+        ("에세이", "/essays/", len(essays.items)),
+    ]
+    items = "".join(
+        f'<li><a href="{href}"><span>{e(label)}</span>'
+        f'<span class="archive__num">{count:02d}</span></a></li>'
+        for label, href, count in rows
+    )
+    return f"""<aside class="archive" aria-label="아카이브 안내">
+  <p class="archive__label">ARCHIVE</p>
+  <p class="archive__lead">사진과 시, 에세이를 한곳에 모아 두었습니다. 서두르지 않고, 오래 두고 보고 싶은 것들만 천천히 쌓아 갑니다.</p>
+  <ul class="archive__list">
+    {items}
+  </ul>
+</aside>"""
+
+
+def side_card(site: dict, photos: Collection, poems: Collection, essays: Collection) -> str:
+    """소개 옆 칸. 프린트 문의를 켜면 문의 카드, 끄면 조용한 아카이브 안내 카드."""
+    if PRINT_ENABLED:
+        return print_card(site)
+    return archive_card(photos, poems, essays)
+
+
 def pager(items: list[dict], index: int, label: str) -> str:
     prev_item = items[index - 1] if index > 0 else None
     next_item = items[index + 1] if index + 1 < len(items) else None
@@ -733,6 +771,14 @@ def build_home(site: dict, photos: Collection, poems: Collection, essays: Collec
     )
     about_paragraphs = "".join(f"<p>{e(p)}</p>" for p in (about.get("paragraphs") or []))
 
+    if PRINT_ENABLED:
+        hero_second_btn = '<a class="btn btn--ghost" href="#print">프린트 문의</a>'
+        ticker_bits = ["PHOTOGRAPHS", "시", "ESSAYS", "프린트 문의", "FILM · SILVER GELATIN · ARCHIVAL PRINT"]
+    else:
+        hero_second_btn = '<a class="btn btn--ghost" href="#about">소개 보기</a>'
+        ticker_bits = ["PHOTOGRAPHS", "시", "ESSAYS", "FILM · SILVER GELATIN"]
+    ticker_row = '      ' + '<span class="dot">●</span>\n      '.join(f"<span>{b}</span>" for b in ticker_bits)
+
     body = f"""  <section class="hero">
     <div class="hero__bg">
       <img src="{attr(hero.get('image', ''))}" alt="{attr(hero.get('alt', ''))}"{hero_attrs}>
@@ -743,7 +789,7 @@ def build_home(site: dict, photos: Collection, poems: Collection, essays: Collec
       <p class="hero__lede">{e(hero.get('lede', '')).replace(chr(10), '<br>')}</p>
       <div class="hero__actions">
         <a class="btn btn--ivory" href="#photo">사진 보기 <span class="arrow" aria-hidden="true">→</span></a>
-        <a class="btn btn--ghost" href="#print">프린트 문의</a>
+        {hero_second_btn}
       </div>
     </div>
     <p class="hero__mark">{e(site.get('title', '').upper())}.COM<br>ARCHIVE {datetime.now().year}</p>
@@ -751,11 +797,7 @@ def build_home(site: dict, photos: Collection, poems: Collection, essays: Collec
 
   <div class="ticker" aria-hidden="true">
     <div class="wrap ticker__row">
-      <span>PHOTOGRAPHS</span><span class="dot">●</span>
-      <span>시</span><span class="dot">●</span>
-      <span>ESSAYS</span><span class="dot">●</span>
-      <span>프린트 문의</span><span class="dot">●</span>
-      <span>FILM · SILVER GELATIN · ARCHIVAL PRINT</span>
+      {ticker_row}
     </div>
   </div>
 
@@ -765,7 +807,7 @@ def build_home(site: dict, photos: Collection, poems: Collection, essays: Collec
         <div>
           <span class="label">01 / 사진</span>
           <h2 class="section__title">최근의 사진</h2>
-          <p class="section__desc">{e(site.get('photos_intro', '필름으로 담은 풍경과 사물들. 마음에 닿은 작품은 프린트로도 문의하실 수 있습니다.'))}</p>
+          <p class="section__desc">{e(site.get('photos_intro', '필름으로 담은 풍경과 사물들. 천천히, 오래 보고 싶은 장면들.'))}</p>
         </div>
         <a class="section__link" href="/photos/">사진 전체 보기 →</a>
       </div>
@@ -819,7 +861,7 @@ def build_home(site: dict, photos: Collection, poems: Collection, essays: Collec
           </dl>
         </div>
 
-{print_card(site)}
+{side_card(site, photos, poems, essays)}
       </div>
     </div>
   </section>"""
@@ -874,17 +916,22 @@ def build_photo_detail(site: dict, photos: Collection, index: int) -> str:
         ("카메라", photo.get("camera")),
         ("필름", photo.get("film")),
         ("연도", photo.get("year")),
-        ("인화", "가능 (지클레 프린트)" if photo.get("print_available") else "문의"),
     ]
+    if PRINT_ENABLED:
+        meta_rows.append(("인화", "가능 (지클레 프린트)" if photo.get("print_available") else "문의"))
     meta_html = "".join(
         f"<div><dt>{e(k)}</dt><dd>{e(v)}</dd></div>" for k, v in meta_rows if v
     )
-    print_link = (
-        f'<a class="btn btn--ivory" href="/about/?work={attr(quote(photo["title"]))}#print">이 작품 프린트 문의 '
-        f'<span class="arrow" aria-hidden="true">→</span></a>'
-        if photo.get("print_available")
-        else '<a class="btn btn--ghost" href="/about/#print">프린트 문의</a>'
-    )
+    if not PRINT_ENABLED:
+        print_link = ""
+    elif photo.get("print_available"):
+        print_link = (
+            f'<a class="btn btn--ivory" href="/about/?work={attr(quote(photo["title"]))}#print">이 작품 프린트 문의 '
+            f'<span class="arrow" aria-hidden="true">→</span></a>'
+        )
+    else:
+        print_link = '<a class="btn btn--ghost" href="/about/#print">프린트 문의</a>'
+    actions_html = f'\n          <div class="detail__actions">{print_link}</div>' if print_link else ""
 
     body = f"""  <section class="detail">
     <div class="wrap">
@@ -908,10 +955,7 @@ def build_photo_detail(site: dict, photos: Collection, index: int) -> str:
         <aside class="detail__aside">
           <dl class="detail__meta">
 {meta_html}
-          </dl>
-          <div class="detail__actions">
-            {print_link}
-          </div>
+          </dl>{actions_html}
         </aside>
       </div>
 
@@ -1051,7 +1095,7 @@ def build_essay_detail(site: dict, essays: Collection, index: int) -> str:
     )
 
 
-def build_about(site: dict) -> str:
+def build_about(site: dict, photos: Collection, poems: Collection, essays: Collection) -> str:
     about = site.get("about", {}) or {}
     paragraphs = "".join(f"<p>{e(p)}</p>" for p in (about.get("paragraphs") or []))
     facts = about.get("facts") or []
@@ -1080,7 +1124,7 @@ def build_about(site: dict) -> str:
           </dl>
         </div>
 
-{print_card(site, form_id="about-print")}
+{side_card(site, photos, poems, essays)}
       </div>
     </div>
   </section>"""
@@ -1223,7 +1267,7 @@ def main() -> int:
     write("essays/index.html", build_essays_index(site, essays))
     for i in range(len(essays.items)):
         write(f"essays/{essays.items[i]['slug']}/index.html", build_essay_detail(site, essays, i))
-    write("about/index.html", build_about(site))
+    write("about/index.html", build_about(site, photos, poems, essays))
     write("404.html", build_404(site))
     write("feed.xml", build_feed(site, poems, essays))
     write("sitemap.xml", build_sitemap(site, photos, poems, essays))

@@ -389,6 +389,8 @@ ol,ul{margin:0;padding:0;list-style:none}
 .about__facts dt{font-family:var(--mono);font-size:.6rem;letter-spacing:.22em;color:var(--faint);margin-bottom:7px}
 .about__facts dd{font-size:.88rem;color:var(--ivory-soft)}
 
+/* 프린트 문의 패널 — 2026-12-03 지금은 숨김 (build.py 의 PRINT_ENABLED).
+   다시 켰을 때 그대로 쓰도록 스타일은 남겨 둡니다. */
 .print{
   background:#16161A;
   border:1px solid #302F33;
@@ -424,6 +426,26 @@ ol,ul{margin:0;padding:0;list-style:none}
 .print__note{margin-top:20px;font-family:var(--sans);font-size:.72rem;letter-spacing:.02em;line-height:1.9;color:var(--faint)}
 .print__note a{color:var(--ivory-soft);border-bottom:1px solid #45403A}
 .print__note a:hover{color:var(--accent);border-color:var(--accent)}
+
+/* ---------- archive card (프린트 문의 자리에 놓는 조용한 안내) ---------- */
+.archive{
+  background:#16161A;
+  border:1px solid #2E2D31;
+  padding:clamp(26px,3.4vw,44px);
+  display:flex;flex-direction:column;
+}
+.archive__label{font-family:var(--mono);font-size:.62rem;letter-spacing:.32em;color:var(--accent)}
+.archive__lead{margin-top:16px;font-size:.9rem;line-height:2;color:var(--muted);font-weight:300;text-wrap:pretty}
+.archive__list{margin-top:auto;padding-top:clamp(24px,3vw,34px)}
+.archive__list li{border-top:1px solid var(--line)}
+.archive__list li:last-child{border-bottom:1px solid var(--line)}
+.archive__list a{
+  display:flex;align-items:baseline;justify-content:space-between;gap:16px;
+  padding:15px 2px;font-family:var(--serif);font-size:1.02rem;color:var(--ivory);
+  transition:color .3s var(--ease);
+}
+.archive__list a:hover{color:var(--accent)}
+.archive__num{font-family:var(--mono);font-size:.64rem;letter-spacing:.18em;color:var(--faint)}
 
 /* ---------- photo detail ---------- */
 .detail{padding:clamp(28px,4vw,52px) 0 clamp(64px,8vw,110px)}

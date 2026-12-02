@@ -46,7 +46,7 @@ collections:
       - { name: camera, label: 카메라, widget: string, required: false }
       - { name: film, label: 필름, widget: string, required: false }
       - { name: year, label: 촬영 연도, widget: string, required: false }
-      - { name: print_available, label: 인화 문의 받기, widget: boolean, default: true }
+      - { name: print_available, label: 인화 문의 받기, widget: boolean, default: true, required: false, hint: "지금은 사이트에 표시되지 않습니다(프린트 메뉴 숨김). 나중에 프린트 문의를 다시 켭 때 쓰입니다." }
       - { name: featured, label: 첫 화면에 크게 걸기, widget: boolean, default: false }
       - { name: description, label: 작품 설명, widget: text, required: false }
       - { name: slug, label: 주소 이름, widget: string, required: false, hint: "비워 두면 제목으로 자동으로 만들어집니다. 영문·숫자·하이픈만." }
@@ -142,8 +142,10 @@ collections:
                   - { name: label, label: 이름, widget: string }
                   - { name: value, label: 내용, widget: string }
           - name: print
-            label: 프린트 문의
+            label: 프린트 문의 (지금은 숨김)
             widget: object
+            required: false
+            hint: "프린트 메뉴를 다시 켭 때 쓰는 내용입니다. 지금은 사이트에 나오지 않습니다."
             fields:
               - { name: heading, label: 제목, widget: string }
               - { name: desc, label: 설명, widget: text }
@@ -154,6 +156,7 @@ collections:
           - name: contact
             label: 연락처
             widget: object
+            hint: "프린트 문의를 다시 켭 때 쓰는 주소입니다. 지금은 사이트에 나오지 않습니다."
             fields:
               - { name: email, label: 이메일, widget: string, hint: "프린트 문의를 받을 주소" }
               - { name: form_endpoint, label: 폼 전송 주소, widget: string, required: false, hint: "Formspree·Web3Forms 주소가 있으면 여기에. 비우면 메일 앱으로 보냅니다." }
