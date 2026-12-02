@@ -56,18 +56,16 @@ site/
 
 1. github.com 에 로그인한 뒤 **New repository** → 이름 `binnamoo-site` → **Public** → Create.
    (Public 이어야 Cloudflare Pages 무료로 CMS 로그인이 됩니다.)
-2. 이 `site/` 폴더를 그 저장소로 올립니다. 터미널에서:
+2. 이 `site/` 폴더를 그 저장소로 올립니다. **이미 git 저장소로 초기화되어 있고 첫 커밋도 들어 있습니다.** 터미널에서:
 
 ```bash
 cd site
-git init
-git add .
-git commit -m "binnamoo.com 사이트 첫 버전"
-git branch -M main
 git remote add origin https://github.com/binnamoo/binnamoo-site.git
+git branch -M main
 git push -u origin main
 ```
 
+> 처음부터 다시 올리는 경우에만 `git init` … `git commit` 을 먼저 하면 됩니다.
 > `dist/` 는 `.gitignore` 에 들어 있어 올라가지 않습니다. Cloudflare 가 직접 만듭니다.
 
 ### 2-2. Cloudflare Pages 연결
