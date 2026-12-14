@@ -6,11 +6,9 @@
 /uploads/*
   Cache-Control: public, max-age=31536000, immutable
 
-/css/*
-  Cache-Control: public, max-age=3600
-
-/js/*
-  Cache-Control: public, max-age=3600
+# 암실 블랙 버전의 CSS · JS (고치는 동안 빠르게 반영되도록 짧게 캐시)
+/assets/*
+  Cache-Control: public, max-age=300
 
 /admin/*
   X-Robots-Tag: noindex, nofollow
