@@ -51,21 +51,22 @@ site/
 | 주소 | 내용 |
 |---|---|
 | `/` | 첫 화면 — 큰 사진 · 최근 사진 8장 · 최근 시/에세이 |
-| `/gallery.html`, `/gallery/mono.html` · `color` · `snap` · `memory` | 사진 갤러리 |
-| `/travel.html` | 여행 |
-| `/poem.html` | 포토 포엠 |
-| `/essay.html`, `/essay-view.html` | 에세이 목록 / 한 편 |
-| `/beoh.html` | 소개 |
+| `/gallery`, `/gallery/mono` · `color` · `snap` · `memory` | 사진 갤러리 |
+| `/travel` | 여행 |
+| `/poem` | 포토 포엠 |
+| `/essay`, `/essay-view` | 에세이 목록 / 한 편 |
+| `/beoh` | 소개 |
 | `/admin/` | 관리 화면 (검색엔진에 노출되지 않게 설정됨) |
 | `/robots.txt`, `/sitemap.xml` | 검색 로봇 안내 · 사이트맵 |
 
+주소에 `.html` 을 붙여도 됩니다(`/poem.html` → `/poem` 으로 자동 이동, Cloudflare Pages 기본 동작).
 옛 주소는 새 주소로 301 로 넘어갑니다 (`_redirects`):
 
 ```
-/photos/*  → /gallery.html
-/poems/*   → /poem.html
-/essays/*  → /essay.html
-/about/*   → /beoh.html
+/photos/*  → /gallery
+/poems/*   → /poem
+/essays/*  → /essay
+/about/*   → /beoh
 /feed.xml  → /
 ```
 

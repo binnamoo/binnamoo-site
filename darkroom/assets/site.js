@@ -97,7 +97,7 @@ document.querySelectorAll('[data-more-essays]').forEach((btn) =>
     extra.forEach((item) => {
       const art = document.createElement('article');
       art.className = 'essay-row';
-      art.innerHTML = `<a class="essay-thumb" href="essay-view.html" aria-label="${item.title}"><img loading="lazy" src="${item.img}" alt="${item.title}"></a><div class="essay-copy"><div class="essay-meta"><span>${item.tag}</span><span>·</span><span>${item.date}</span></div><h2><a href="essay-view.html">${item.title}</a></h2><p>${item.desc}</p></div>`;
+      art.innerHTML = `<a class="essay-thumb" href="/essay-view" aria-label="${item.title}"><img loading="lazy" src="${item.img}" alt="${item.title}"></a><div class="essay-copy"><div class="essay-meta"><span>${item.tag}</span><span>·</span><span>${item.date}</span></div><h2><a href="/essay-view">${item.title}</a></h2><p>${item.desc}</p></div>`;
       list.appendChild(art);
     });
     btn.closest('.section-more')?.remove();

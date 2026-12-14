@@ -96,7 +96,11 @@ def run() -> int:
                     url = base_dir + target
                 url = url.replace("//", "/")
                 if url not in checked_assets:
-                    checked_assets[url] = get(url)
+                    status = get(url)
+                    # 확장자 없는 주소(/poem)는 배포 환경에서 /poem.html 로 서비스됩니다.
+                    if status == 404 and "." not in url.rsplit("/", 1)[-1]:
+                        status = get(url + ".html")
+                    checked_assets[url] = status
                 if checked_assets[url] != 200:
                     problems.append(f"{page} → {link} (HTTP {checked_assets[url]})")
 

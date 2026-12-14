@@ -31,21 +31,21 @@ SITE_URL = "https://binnamoo.com"
 
 # 옛 사이트(밝은 B안, /photos/ · /poems/ · /essays/ · /about/) 주소 → 암실 블랙 버전 주소
 REDIRECTS = [
-    ("/photos/*", "/gallery.html"),
-    ("/poems/*", "/poem.html"),
-    ("/essays/*", "/essay.html"),
-    ("/about/*", "/beoh.html"),
+    ("/photos/*", "/gallery"),
+    ("/poems/*", "/poem"),
+    ("/essays/*", "/essay"),
+    ("/about/*", "/beoh"),
     ("/feed.xml", "/"),
 ]
 
 # 사이트맵 우선순위 (적지 않은 주소는 0.6)
 PRIORITY = {
     "/": "1.0",
-    "/gallery.html": "0.9",
-    "/travel.html": "0.8",
-    "/poem.html": "0.8",
-    "/essay.html": "0.8",
-    "/beoh.html": "0.7",
+    "/gallery": "0.9",
+    "/travel": "0.8",
+    "/poem": "0.8",
+    "/essay": "0.8",
+    "/beoh": "0.7",
 }
 
 SKIP_NAMES = {".DS_Store", ".gitkeep", "Thumbs.db"}
@@ -84,13 +84,26 @@ def write_redirects() -> None:
     (DIST / "_redirects").write_text("\n".join(lines) + "\n", encoding="utf-8")
 
 
+def clean_url(rel: str) -> str:
+    """dist 안의 파일 경로 → Cloudflare Pages 가 실제로 서비스하는 주소.
+
+    Cloudflare Pages 는 /poem.html 로 들어오면 /poem 으로 308 이동시키므로,
+    사이트맵·안내 주소는 확장자 없는 쪽을 씁니다.
+    """
+    if rel == "index.html":
+        return "/"
+    if rel.endswith(".html"):
+        return "/" + rel[: -len(".html")]
+    return "/" + rel
+
+
 def page_urls() -> list[str]:
     urls = []
     for path in sorted(DIST.rglob("*.html")):
         rel = path.relative_to(DIST).as_posix()
         if rel.startswith("admin/") or rel == "404.html":
             continue
-        urls.append("/" if rel == "index.html" else "/" + rel)
+        urls.append(clean_url(rel))
     return urls
 
 
@@ -142,14 +155,18 @@ def resolve(page_rel: str, link: str) -> str | None:
 
 
 def existing_target(rel: str) -> bool:
-    target = DIST / rel
     if rel in ("", "."):
         return (DIST / "index.html").exists()
+    target = DIST / rel
     if target.is_file():
+        return True
+    # 확장자 없는 주소(/poem)는 /poem.html 파일로 서비스됩니다.
+    # (/gallery 처럼 폴더와 파일 이름이 겹치는 경우가 있어 파일을 먼저 봅니다.)
+    if (DIST / f"{rel}.html").is_file():
         return True
     if target.is_dir():
         return (target / "index.html").exists()
-    return (DIST / f"{rel}.html").exists()
+    return False
 
 
 def check_links() -> list[str]:
